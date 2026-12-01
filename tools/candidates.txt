@@ -1,0 +1,33 @@
+# 収録する記事のURL末尾(1行1件)。# 以降はコメント。自由に入れ替えてOK
+# --- 翻訳記事(定番) ---
+scp-002
+scp-008
+scp-049
+scp-055      # 反ミーム → PC専用の動作確認用
+scp-087
+scp-096
+scp-106
+scp-173
+scp-294
+scp-500
+scp-513
+scp-682
+scp-914
+scp-999
+scp-1171
+scp-2317
+scp-3008
+scp-3812
+scp-4000
+scp-5000
+# --- JP記事 ---
+scp-040-jp
+scp-444-jp
+scp-001-jp
+scp-024-jp
+scp-099-jp
+scp-148-jp
+scp-173-jp
+scp-427-jp
+scp-500-jp
+scp-610-jp
