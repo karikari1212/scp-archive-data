@@ -6,7 +6,8 @@
 
 出力:
     index.json            記事一覧 (ワールドの検索用索引)
-    articles/<slug>.json  記事本文 (TextMeshPro のリッチテキスト)
+    articles/<番号>.json  記事本文。番号は index.json の並び順で、一度付けたら変えない
+                          (ワールド側は番号ごとの URL を事前定義しているため)
     tools/missing.txt     取得できなかった記事
 
 記事は CC BY-SA 3.0。各 JSON に著者・URL・ライセンスを入れてある。
@@ -185,21 +186,33 @@ def main():
     slugs = [l.split("#")[0].strip() for l in src.read_text(encoding="utf-8").splitlines()]
     slugs = [s for s in slugs if s]
     (ROOT / "articles").mkdir(exist_ok=True)
+    # 既存の並び順を保ち、新しい記事は末尾に足す
+    idx_path = ROOT / "index.json"
+    old = json.loads(idx_path.read_text(encoding="utf-8"))["articles"] if idx_path.exists() else []
+    order = [a["slug"] for a in old]
+    for s_ in slugs:
+        if s_ not in order:
+            order.append(s_)
+    keep = {a["slug"]: a for a in old}
     print("通称を取得中...")
     names = nicknames()
     index, missing = [], []
-    for i, slug in enumerate(slugs, 1):
-        print(f"[{i}/{len(slugs)}] {slug}")
+    for i, slug in enumerate(order):
+        print(f"[{i + 1}/{len(order)}] {slug}")
         res = fetch(slug, names.get(slug, ""))
         if res is None:
             missing.append(slug)
-            continue
-        meta, article = res
+            if slug not in keep:
+                continue
+            meta = keep[slug]  # 一時的な失敗なら前回のデータを残す
+        else:
+            meta, article = res
+            meta["i"] = len(index)
+            (ROOT / "articles" / f"{meta['i']}.json").write_text(
+                json.dumps(article, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         meta["i"] = len(index)
         index.append(meta)
-        (ROOT / "articles" / f"{slug}.json").write_text(
-            json.dumps(article, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (ROOT / "index.json").write_text(
+    idx_path.write_text(
         json.dumps({"v": 1, "articles": index}, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8")
     (ROOT / "tools/missing.txt").write_text("\n".join(missing), encoding="utf-8")
